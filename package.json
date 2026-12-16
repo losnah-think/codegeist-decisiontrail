@@ -1,0 +1,23 @@
+{
+  "name": "decisiontrail",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "build:ui": "npm --prefix ui run build",
+    "check": "npm run typecheck && npm test && npm run build:ui"
+  },
+  "dependencies": {
+    "@forge/api": "^8.6.0",
+    "@forge/kvs": "^2.1.4",
+    "@forge/llm": "^1.1.1",
+    "@forge/resolver": "^2.0.2"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

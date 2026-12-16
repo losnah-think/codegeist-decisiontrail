@@ -1,0 +1,137 @@
+.ip {
+  display: grid;
+  gap: var(--dt-s3);
+  padding: var(--dt-s3);
+  min-width: 0;
+}
+
+.ip-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dt-s2);
+  color: var(--dt-ink-soft);
+  font-size: 13px;
+}
+
+.ip-finding {
+  display: grid;
+  gap: var(--dt-s3);
+  min-width: 0;
+}
+.ip-finding h3 {
+  overflow-wrap: anywhere;
+}
+.ip-finding__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dt-s2);
+}
+
+.ip-clash-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dt-s1);
+  padding: 2px 10px 2px 8px;
+  border-radius: 999px;
+  background: var(--dt-rejected-bg);
+  color: var(--dt-rejected-fg);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ip-match {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--dt-ink-soft);
+  white-space: nowrap;
+}
+
+/* The clashing words sit on the rose tint of the "Conflicts with" tag, so the pair reads as one warning. */
+.ip-work {
+  padding: var(--dt-s2) var(--dt-s3);
+  border-radius: var(--dt-r-input);
+  background: var(--dt-rejected-bg);
+  color: var(--dt-rejected-fg);
+}
+.ip-work__label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--dt-ink-soft);
+}
+.ip-work__quote {
+  margin: var(--dt-s1) 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.ip-reason {
+  color: var(--dt-ink-soft);
+}
+
+.ip-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dt-s2);
+}
+
+.ip-outcome {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--dt-s2);
+  padding: var(--dt-s2) var(--dt-s3);
+  border-radius: var(--dt-r-input);
+  background: var(--dt-accepted-bg);
+  color: var(--dt-accepted-fg);
+  font-weight: 600;
+}
+.ip-outcome svg {
+  flex: none;
+  margin-top: 3px;
+}
+
+.ip-error {
+  color: var(--dt-danger);
+  font-weight: 600;
+}
+
+.ip-clear__steps {
+  display: inline-flex;
+  gap: 6px;
+  color: var(--dt-trail);
+}
+.ip-clear__steps svg {
+  width: 16px;
+  height: 16px;
+}
+
+.ip-related summary {
+  font-weight: 600;
+  color: var(--dt-ink);
+}
+.ip-related ul {
+  display: grid;
+  gap: var(--dt-s2);
+  margin: var(--dt-s2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ip-related li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--dt-s1) var(--dt-s2);
+  padding: var(--dt-s2) var(--dt-s3);
+  border: 1px solid var(--dt-line);
+  border-radius: var(--dt-r-input);
+  background: var(--dt-surface);
+}
+.ip-related__id {
+  font-family: var(--dt-mono);
+  font-size: 12px;
+  font-weight: 600;
+}

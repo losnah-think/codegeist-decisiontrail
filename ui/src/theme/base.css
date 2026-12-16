@@ -1,0 +1,270 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--dt-paper);
+  color: var(--dt-ink);
+  font: 14px/1.5 var(--dt-font);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.25;
+  font-weight: 700;
+}
+h1 {
+  font-size: 22px;
+}
+h2 {
+  font-size: 17px;
+}
+h3 {
+  font-size: 15px;
+}
+p {
+  margin: 0;
+}
+
+a,
+button,
+summary,
+select,
+label[for],
+[role='tab'],
+[role='switch'] {
+  cursor: pointer;
+}
+button:disabled,
+[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 2px solid var(--dt-focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.dt-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Buttons */
+.dt-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dt-s2);
+  min-height: 36px;
+  padding: 0 var(--dt-s4);
+  border-radius: var(--dt-r-btn);
+  border: 1px solid transparent;
+  font: 600 14px/1 var(--dt-font);
+  transition: background-color 120ms ease, border-color 120ms ease, transform 120ms ease;
+}
+.dt-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.dt-btn--primary {
+  background: var(--dt-trail);
+  color: var(--dt-on-trail);
+}
+.dt-btn--primary:hover:not(:disabled) {
+  background: var(--dt-trail-hover);
+}
+.dt-btn--secondary {
+  background: var(--dt-surface);
+  color: var(--dt-ink);
+  border-color: var(--dt-line-strong);
+}
+.dt-btn--secondary:hover:not(:disabled) {
+  background: var(--dt-paper);
+}
+.dt-btn--ghost {
+  background: transparent;
+  color: var(--dt-trail-ink);
+  padding: 0 var(--dt-s2);
+}
+.dt-btn--ghost:hover:not(:disabled) {
+  background: var(--dt-accepted-bg);
+}
+.dt-btn:disabled {
+  opacity: 0.55;
+}
+
+/* Inputs */
+.dt-input,
+.dt-textarea,
+.dt-select {
+  width: 100%;
+  min-height: 36px;
+  padding: var(--dt-s2) var(--dt-s3);
+  border: 1px solid var(--dt-line-strong);
+  border-radius: var(--dt-r-input);
+  background: var(--dt-surface);
+  color: var(--dt-ink);
+  font: inherit;
+}
+.dt-label {
+  display: block;
+  margin-bottom: var(--dt-s1);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--dt-ink-soft);
+}
+
+/* Cards */
+.dt-card {
+  background: var(--dt-surface);
+  border: 1px solid var(--dt-line);
+  border-radius: var(--dt-r-card);
+  padding: var(--dt-s4);
+}
+
+/* Status chip */
+.dt-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dt-s1);
+  padding: 2px 10px 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.dt-chip--Accepted {
+  background: var(--dt-accepted-bg);
+  color: var(--dt-accepted-fg);
+}
+.dt-chip--Proposed {
+  background: var(--dt-proposed-bg);
+  color: var(--dt-proposed-fg);
+}
+.dt-chip--Superseded {
+  background: var(--dt-superseded-bg);
+  color: var(--dt-superseded-fg);
+}
+.dt-chip--Rejected {
+  background: var(--dt-rejected-bg);
+  color: var(--dt-rejected-fg);
+}
+
+/* Evidence pin: the one accent on every screen */
+.dt-pin {
+  position: relative;
+  margin: 0;
+  padding: var(--dt-s3) var(--dt-s4) var(--dt-s3) 40px;
+  background: var(--dt-apricot-wash);
+  border-radius: var(--dt-r-input);
+}
+.dt-pin__icon {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  width: 18px;
+  height: 18px;
+  color: var(--dt-ink);
+}
+.dt-pin__icon .dt-pin__head {
+  fill: var(--dt-apricot);
+}
+.dt-pin__quote {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.dt-pin__source {
+  margin-top: var(--dt-s2);
+  font-size: 12px;
+  color: var(--dt-ink-soft);
+}
+.dt-pin__source button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dt-trail-ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* States */
+.dt-state {
+  display: grid;
+  justify-items: center;
+  gap: var(--dt-s3);
+  padding: var(--dt-s6) var(--dt-s4);
+  text-align: center;
+  color: var(--dt-ink-soft);
+}
+.dt-state h2 {
+  color: var(--dt-ink);
+}
+.dt-state--error h2 {
+  color: var(--dt-danger);
+}
+.dt-steps {
+  display: inline-flex;
+  gap: 6px;
+  color: var(--dt-trail);
+}
+.dt-steps svg {
+  width: 14px;
+  height: 14px;
+  animation: dt-step 1.2s ease-in-out infinite;
+  opacity: 0.25;
+}
+.dt-steps svg:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.dt-steps svg:nth-child(3) {
+  animation-delay: 0.4s;
+}
+@keyframes dt-step {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+/* One-time footprint stamp when a decision is confirmed */
+.dt-stamp {
+  animation: dt-stamp 420ms ease-out both;
+}
+@keyframes dt-stamp {
+  from {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dt-steps svg,
+  .dt-stamp {
+    animation: none;
+    opacity: 1;
+  }
+  .dt-btn {
+    transition: none;
+  }
+}

@@ -1,0 +1,68 @@
+:root {
+  --dt-paper: #fbf8f3;
+  --dt-surface: #ffffff;
+  --dt-ink: #26232e;
+  --dt-ink-soft: #5b5566;
+  --dt-line: #e8e1d6;
+  --dt-line-strong: #8a8173;
+  --dt-trail: #2e7d5b;
+  --dt-trail-hover: #24664a;
+  --dt-on-trail: #ffffff;
+  --dt-trail-ink: #1f5a41;
+  --dt-apricot: #f2b05e;
+  --dt-apricot-wash: #fdf1df;
+  --dt-focus: #26232e;
+
+  --dt-accepted-bg: #dcf2e5;
+  --dt-accepted-fg: #1b5e3f;
+  --dt-proposed-bg: #ece7fa;
+  --dt-proposed-fg: #4a3b8f;
+  --dt-superseded-bg: #f3e9d6;
+  --dt-superseded-fg: #6a4e1a;
+  --dt-rejected-bg: #fbe4e2;
+  --dt-rejected-fg: #8c2b25;
+  --dt-danger: #b3261e;
+
+  --dt-r-card: 14px;
+  --dt-r-btn: 10px;
+  --dt-r-input: 8px;
+  --dt-shadow-float: 0 8px 24px rgba(38, 35, 46, 0.14);
+
+  --dt-s1: 4px;
+  --dt-s2: 8px;
+  --dt-s3: 12px;
+  --dt-s4: 16px;
+  --dt-s5: 24px;
+  --dt-s6: 32px;
+
+  --dt-font: ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --dt-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+
+/* Forge view.theme.enable() sets data-color-mode on <html> to follow the Atlassian theme. */
+html[data-color-mode='dark'] {
+  --dt-paper: #1d1b21;
+  --dt-surface: #27242c;
+  --dt-ink: #f3efe9;
+  --dt-ink-soft: #c0b9c9;
+  --dt-line: #3b3742;
+  --dt-line-strong: #8e8699;
+  --dt-trail: #64c497;
+  --dt-trail-hover: #7fd3ab;
+  --dt-on-trail: #0f2419;
+  --dt-trail-ink: #7fd3ab;
+  --dt-apricot: #f2b05e;
+  --dt-apricot-wash: #3a2f22;
+  --dt-focus: #f3efe9;
+
+  --dt-accepted-bg: #1f3a2c;
+  --dt-accepted-fg: #a6e3c4;
+  --dt-proposed-bg: #2e2747;
+  --dt-proposed-fg: #cfc4f5;
+  --dt-superseded-bg: #3b3022;
+  --dt-superseded-fg: #ead3a6;
+  --dt-rejected-bg: #43231f;
+  --dt-rejected-fg: #f4b8b2;
+  --dt-danger: #ff8a80;
+  --dt-shadow-float: 0 8px 24px rgba(0, 0, 0, 0.45);
+}

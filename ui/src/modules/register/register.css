@@ -1,0 +1,219 @@
+.rg {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: var(--dt-s5) var(--dt-s4);
+}
+.rg-head {
+  display: grid;
+  gap: var(--dt-s1);
+  margin-bottom: var(--dt-s4);
+}
+.rg-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dt-s2);
+  color: var(--dt-trail-ink);
+}
+.rg-mark svg {
+  width: 22px;
+  height: 22px;
+  transform: rotate(-12deg);
+}
+.rg-mark h1 {
+  color: var(--dt-ink);
+}
+.rg-tagline {
+  color: var(--dt-ink-soft);
+}
+
+.rg-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--dt-s3) var(--dt-s4);
+  margin-bottom: var(--dt-s4);
+}
+.rg-search {
+  flex: 1 1 260px;
+  max-width: 420px;
+}
+.rg-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dt-s2);
+}
+.rg-filter {
+  min-height: 36px;
+  padding: 0 var(--dt-s3);
+  border: 1px solid var(--dt-line-strong);
+  border-radius: var(--dt-r-btn);
+  background: var(--dt-surface);
+  color: var(--dt-ink);
+  font: 600 13px/1 var(--dt-font);
+}
+.rg-filter:hover {
+  background: var(--dt-paper);
+}
+.rg-filter[aria-pressed='true'] {
+  background: var(--dt-trail);
+  border-color: var(--dt-trail);
+  color: var(--dt-on-trail);
+}
+.rg-filter[aria-pressed='true']::before {
+  content: '\2713\00a0';
+}
+
+.rg-panes {
+  display: grid;
+  grid-template-columns: minmax(300px, 400px) minmax(0, 1fr);
+  gap: var(--dt-s5);
+  align-items: start;
+}
+@media (max-width: 760px) {
+  .rg-panes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The trail: a dotted path with one footprint per decision */
+.rg-trail {
+  position: relative;
+  display: grid;
+  gap: var(--dt-s3);
+  margin: 0;
+  padding: 0 0 0 36px;
+  list-style: none;
+}
+.rg-trail::before {
+  content: '';
+  position: absolute;
+  left: 13px;
+  top: 12px;
+  bottom: 12px;
+  border-left: 2px dotted var(--dt-line-strong);
+}
+.rg-step {
+  position: relative;
+}
+.rg-step__foot {
+  position: absolute;
+  left: -33px;
+  top: 14px;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  color: var(--dt-trail);
+  background: var(--dt-paper);
+  box-sizing: content-box;
+  border: 3px solid var(--dt-paper);
+  border-radius: 50%;
+}
+.rg-step[data-status='Superseded'] .rg-step__foot,
+.rg-step[data-status='Rejected'] .rg-step__foot {
+  color: var(--dt-line-strong);
+}
+.rg-item {
+  display: grid;
+  gap: var(--dt-s1);
+  width: 100%;
+  padding: var(--dt-s3) var(--dt-s4);
+  border: 1px solid var(--dt-line);
+  border-radius: var(--dt-r-card);
+  background: var(--dt-surface);
+  color: var(--dt-ink);
+  font: inherit;
+  text-align: left;
+}
+.rg-item:hover {
+  border-color: var(--dt-line-strong);
+}
+/* Selected card: full outline plus a tint, so selection reads as a whole card, not a side stripe. */
+.rg-item[aria-current='true'] {
+  border-color: var(--dt-trail);
+  box-shadow: 0 0 0 1px var(--dt-trail);
+  background: var(--dt-accepted-bg);
+}
+.rg-item__top,
+.rg-item__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dt-s2);
+}
+.rg-id {
+  font: 600 12px/1 var(--dt-mono);
+  color: var(--dt-ink-soft);
+}
+.rg-item__title {
+  font-weight: 700;
+}
+.rg-item__meta {
+  font-size: 12px;
+  color: var(--dt-ink-soft);
+}
+
+/* Detail */
+.rg-detail {
+  display: grid;
+  gap: var(--dt-s4);
+  min-width: 0;
+}
+.rg-detail__head {
+  display: grid;
+  gap: var(--dt-s2);
+}
+.rg-detail__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dt-s3);
+}
+.rg-statement {
+  font-size: 16px;
+}
+.rg-section {
+  display: grid;
+  gap: var(--dt-s2);
+}
+.rg-section h3 {
+  font-size: 13px;
+  color: var(--dt-ink-soft);
+}
+.rg-list {
+  display: grid;
+  gap: var(--dt-s2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rg-alt strong {
+  font-weight: 700;
+}
+.rg-chain {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dt-s2);
+}
+.rg-history li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dt-s1) var(--dt-s3);
+  font-size: 13px;
+}
+.rg-history time {
+  color: var(--dt-ink-soft);
+  font-family: var(--dt-mono);
+}
+.rg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dt-s2);
+}
+.rg-error {
+  color: var(--dt-danger);
+  font-weight: 600;
+}
+.rg-count {
+  font-size: 12px;
+  color: var(--dt-ink-soft);
+}

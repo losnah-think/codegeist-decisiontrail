@@ -1,0 +1,143 @@
+modules:
+  confluence:globalPage:
+    - key: dt-register
+      resource: main
+      resolver:
+        function: resolver
+      title: DecisionTrail
+      route: decisiontrail
+  confluence:contentAction:
+    - key: dt-extract
+      resource: main
+      resolver:
+        function: resolver
+      title: Find decisions
+      viewportSize: large
+  jira:issuePanel:
+    - key: dt-issue-panel
+      resource: main
+      resolver:
+        function: resolver
+      title: DecisionTrail
+      icon: resource:main;footprints.svg
+  trigger:
+    - key: dt-issue-trigger
+      function: on-issue-event
+      events:
+        - avi:jira:created:issue
+        - avi:jira:updated:issue
+      filter:
+        ignoreSelf: true
+  rovo:agent:
+    - key: trail-guide
+      name: Trail Guide
+      description: Explains why your team decided something, quoting the paragraph it
+        came from, and checks planned work against accepted decisions.
+      icon: resource:main;footprints.svg
+      prompt: resource:agent;trail-guide.txt
+      conversationStarters:
+        - Why did we choose our current database?
+        - Which decisions apply to payments?
+        - Does this plan break any team decision?
+      actions:
+        - search-decisions
+        - get-decision
+        - check-against-decisions
+  rovo:mcp:
+    - key: decisiontrail-mcp
+      name: DecisionTrail
+      tools:
+        - search-decisions
+        - get-decision
+        - check-against-decisions
+  action:
+    - key: search-decisions
+      name: Search team decisions
+      function: action-search
+      actionVerb: GET
+      description: >-
+        Find team decisions by keyword or topic. Returns up to 10, best match first, each with id, status, statement and the verbatim source paragraph and page title. Only decisions from pages the caller can view.
+      inputs:
+        query:
+          title: Query
+          type: string
+          required: false
+          description: Key words to match against decision titles, topics, statements,
+            rationale and rejected alternatives. Leave empty to list the newest
+            decisions.
+        status:
+          title: Status
+          type: string
+          required: false
+          description: Accepted, Proposed, Superseded or Rejected. Leave empty for all
+            statuses.
+    - key: get-decision
+      name: Get a team decision
+      function: action-get
+      actionVerb: GET
+      description: >-
+        Return one team decision by id (for example DT-007): statement, rationale, rejected alternatives, the verbatim source paragraph and page, and the decisions it replaced or was replaced by.
+      inputs:
+        decisionId:
+          title: Decision id
+          type: string
+          required: true
+          description: Decision id in the form DT-007, as returned by search-decisions.
+    - key: check-against-decisions
+      name: Check plan against decisions
+      function: action-check
+      actionVerb: GET
+      description: >-
+        Check planned work against the team's Accepted decisions before it starts. Returns each decision it would break with confidence, reason, clashing words and source paragraph. Same engine as the Jira warning.
+      inputs:
+        plan:
+          title: Plan
+          type: string
+          required: true
+          description: The planned work in plain language, up to 4000 characters. Include
+            what will change and how.
+  llm:
+    - key: dt-llm
+      model:
+        - claude
+  function:
+    - key: resolver
+      handler: index.resolverHandler
+    - key: on-issue-event
+      handler: index.onIssueEvent
+    - key: action-search
+      handler: index.searchDecisions
+    - key: action-get
+      handler: index.getDecisionAction
+    - key: action-check
+      handler: index.checkAgainstDecisions
+resources:
+  - key: main
+    path: ui/dist
+  - key: agent
+    path: resources/agent
+permissions:
+  scopes:
+    - storage:app
+    - read:page:confluence
+    - read:jira-work
+app:
+  rovo:
+    tag: dtrail
+    description: Team decisions from Confluence with source quotes, and checks of
+      planned work against them
+    keywords:
+      - decisions
+      - adr
+      - conflict-check
+      - confluence
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  compatibility:
+    confluence:
+      required: true
+    jira:
+      required: false
+  id: ari:cloud:ecosystem::app/123c8063-3f87-43e0-8c0c-16e4d9357232
