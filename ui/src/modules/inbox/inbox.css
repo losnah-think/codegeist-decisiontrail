@@ -1,0 +1,121 @@
+.dt-inbox {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--dt-s5);
+}
+.dt-inbox__page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--dt-s3);
+}
+.dt-inbox__page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--dt-s1) var(--dt-s3);
+}
+.dt-inbox__page-head p {
+  font-size: 12px;
+  color: var(--dt-ink-soft);
+}
+.dt-inbox__page-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dt-trail-ink);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.dt-inbox__list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--dt-s3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dt-inbox__card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--dt-s3);
+}
+.dt-inbox__why .dt-label {
+  margin-bottom: 2px;
+}
+.dt-inbox__alts {
+  margin: 0;
+  padding-left: var(--dt-s4);
+  display: grid;
+  gap: var(--dt-s1);
+}
+.dt-inbox__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dt-s4);
+  margin: 0;
+}
+.dt-inbox__meta dd {
+  margin: 0;
+}
+.dt-inbox__edit summary {
+  width: fit-content;
+  font-weight: 600;
+  color: var(--dt-trail-ink);
+}
+.dt-inbox__fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--dt-s3);
+  margin-top: var(--dt-s3);
+}
+.dt-inbox__fields .dt-textarea {
+  resize: vertical;
+}
+.dt-inbox__hint {
+  font-size: 12px;
+  color: var(--dt-ink-soft);
+}
+.dt-inbox__error {
+  color: var(--dt-danger);
+  font-weight: 600;
+}
+.dt-inbox__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dt-s2);
+}
+.dt-inbox__done {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dt-s3);
+}
+.dt-inbox__done p {
+  flex: 1;
+  min-width: 12em;
+}
+.dt-inbox__done--dismissed {
+  color: var(--dt-ink-soft);
+  background: transparent;
+}
+.dt-inbox__stamp {
+  width: 20px;
+  height: 20px;
+  color: var(--dt-trail);
+}
+
+.dt-inbox__clear {
+  display: flex;
+  align-items: center;
+  gap: var(--dt-s2);
+  margin: 0;
+  color: var(--dt-ink-soft);
+}
+.dt-inbox__clear svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--dt-trail);
+}

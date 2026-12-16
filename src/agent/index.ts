@@ -1,7 +1,7 @@
 import { onlyVisible } from '../shared/access';
 import { checkText } from '../conflict/check';
-import { getDecision, listDecisions } from '../shared/store';
-import { CONFLICT_THRESHOLD, DECISION_STATUSES, type Decision } from '../shared/types';
+import { getDecision, getSettings, listDecisions } from '../shared/store';
+import { DECISION_STATUSES, type Decision } from '../shared/types';
 
 // Rovo action and MCP tool handlers. Every input comes from an LLM, so each one is validated here.
 
@@ -103,9 +103,10 @@ export async function checkAgainstDecisions(payload: Payload, _context?: unknown
   const visible = await visibleOrNull(await listDecisions());
   if (!visible) return { findings: [], summary: ACCESS_UNCONFIRMED };
 
+  const { conflictThreshold } = await getSettings();
   const findings = (await checkText(plan, visible))
     // same cut-off as the Jira warning, so people and coding agents get one verdict
-    .filter((f) => f.confidence >= CONFLICT_THRESHOLD)
+    .filter((f) => f.confidence >= conflictThreshold)
     .map((f) => ({
       decisionId: f.decisionId,
       title: f.decisionTitle,

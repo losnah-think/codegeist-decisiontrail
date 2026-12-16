@@ -21,11 +21,15 @@ const page = (...texts: string[]) => ({
   status: 200,
   json: async () => ({ id: '1006', title: 'Checkout sync, 15 Dec', body: { atlas_doc_format: { value: JSON.stringify({ type: 'doc', content: texts.map(para) }) } } }),
 });
-// Page reads return `res`; access checks (/pages?id=...) see only the `visible` page ids.
+// Page reads return `res`; access checks (/pages?id=...) see only the `visible` page ids; edit checks fail for `readOnly` pages.
+const readOnly = new Set<string>();
 const serve = (res: unknown, visible = ['1001']) =>
-  requestConfluence.mockImplementation(async (path: string) =>
-    path.startsWith('/wiki/api/v2/pages?id=') ? { ok: true, status: 200, json: async () => ({ results: visible.map((id) => ({ id })) }) } : res,
-  );
+  requestConfluence.mockImplementation(async (path: string) => {
+    if (path.startsWith('/wiki/api/v2/pages?id=')) return { ok: true, status: 200, json: async () => ({ results: visible.map((id) => ({ id })) }) };
+    const edit = /^\/wiki\/api\/v2\/pages\/(\d+)\/operations$/.exec(path);
+    if (edit) return { ok: true, status: 200, json: async () => ({ operations: [{ operation: 'read', targetType: 'page' }, ...(readOnly.has(edit[1]) ? [] : [{ operation: 'update', targetType: 'page' }])] }) };
+    return res;
+  });
 const modelSays = (candidates: unknown[]) =>
   vi.mocked(chat).mockResolvedValueOnce({ choices: [{ message: { content: JSON.stringify({ candidates }) } }] } as never);
 const req = (payload: unknown = {}) => ({ payload, context: { accountId: 'acc-1', extension: { content: { id: '1006' } } } }) as never;
@@ -39,6 +43,7 @@ beforeEach(() => {
   kvs.__data.clear();
   vi.mocked(chat).mockReset();
   requestConfluence.mockReset();
+  readOnly.clear();
 });
 
 describe('extract.findCandidates', () => {
@@ -69,6 +74,17 @@ describe('extract.findCandidates', () => {
     ]);
     const { candidates } = await findCandidates(req());
     expect(candidates.map((c) => c.possibleSupersedes?.id)).toEqual(['DT-001', undefined, undefined]);
+  });
+
+  it('drops a decision date whose year the page never writes', async () => {
+    serve(page('Sync on 1 Dec.', 'We decided to push order status by webhook.', 'Signed off on 2026-12-01.'));
+    const quote = 'push order status by webhook';
+    modelSays([
+      { ...base, quote, decidedOn: '2024-12-01' },
+      { ...base, quote, decidedOn: '2026-12-01' },
+    ]);
+    const { candidates } = await findCandidates(req());
+    expect(candidates.map((c) => c.decidedOn)).toEqual([undefined, '2026-12-01']);
   });
 });
 
@@ -125,5 +141,26 @@ describe('extract.confirm', () => {
     const candidate = { ...base, evidence: { pageId: '1006', pageTitle: 'x', blockIndex: 0, quote: 'push order status by webhook' } };
     await expect(confirm(req({ candidate, status: 'Accepted', supersedes: 'DT-009' }))).rejects.toThrow('DT-009 is not an accepted decision');
     expect((await store.getDecision('DT-009'))?.status).toBe('Accepted');
+  });
+
+  it('refuses to save from a page the user can only view, and to supersede a decision on such a page (V9)', async () => {
+    const candidate = { ...base, evidence: { pageId: '1006', pageTitle: 'x', blockIndex: 0, quote: 'push order status by webhook' } };
+    serve(page('We decided to push order status by webhook.'), ['1001', '1006']);
+    readOnly.add('1006');
+    await expect(confirm(req({ candidate, status: 'Accepted' }))).rejects.toThrow('can edit the source page');
+    readOnly.clear();
+    await store.saveDecision(accepted('DT-001'));
+    readOnly.add('1001');
+    await expect(confirm(req({ candidate, status: 'Accepted', supersedes: 'DT-001' }))).rejects.toThrow('can edit the source page');
+    expect((await store.getDecision('DT-001'))!.status).toBe('Accepted');
+    expect((await store.listDecisions()).map((d) => d.id)).toEqual(['DT-001']);
+  });
+
+  it('fails closed when the edit check cannot be answered (V9)', async () => {
+    const candidate = { ...base, evidence: { pageId: '1006', pageTitle: 'x', blockIndex: 0, quote: 'push order status by webhook' } };
+    const pageOk = page('We decided to push order status by webhook.');
+    requestConfluence.mockImplementation(async (path: string) => (path.endsWith('/operations') ? { ok: false, status: 503, json: async () => ({}) } : pageOk));
+    await expect(confirm(req({ candidate, status: 'Accepted' }))).rejects.toThrow('can edit the source page');
+    expect(await store.listDecisions()).toEqual([]);
   });
 });

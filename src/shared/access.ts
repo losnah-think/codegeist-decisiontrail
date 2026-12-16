@@ -20,3 +20,22 @@ export async function onlyVisible<T extends { evidence: { pageId: string } }>(it
   const visible = await visiblePageIds(items.map((i) => i.evidence.pageId));
   return items.filter((i) => visible.has(i.evidence.pageId));
 }
+
+export const NOT_EDITOR = 'Only people who can edit the source page can change its decisions';
+
+/** True only when Confluence says the calling user may edit the page; any error or odd answer is a no. */
+export async function canEditPage(pageId: string): Promise<boolean> {
+  try {
+    const res = await api.asUser().requestConfluence(route`/wiki/api/v2/pages/${pageId}/operations`);
+    if (!res.ok) return false;
+    const body = (await res.json()) as { operations?: { operation?: string; targetType?: string }[] };
+    return Array.isArray(body.operations) && body.operations.some((o) => o?.operation === 'update' && o?.targetType === 'page');
+  } catch {
+    return false;
+  }
+}
+
+/** Throws unless the caller can edit every source page. Decisions steer Jira warnings and Rovo answers, so viewing is not enough. */
+export async function requireEditable(pageIds: string[]): Promise<void> {
+  for (const id of new Set(pageIds)) if (!(await canEditPage(id))) throw new Error(NOT_EDITOR);
+}

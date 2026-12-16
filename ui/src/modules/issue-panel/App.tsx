@@ -1,46 +1,85 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, type UiContext } from '../../api';
 import { Empty, ErrorState, EvidencePin, Footprint, Loading, errorText, type Load } from '../../components';
 import type { ConflictFinding, ConflictReport, Decision, IssueLink } from '../../types';
 import './issue-panel.css';
 
-interface Panel {
-  report: ConflictReport;
-  threshold: number;
-  checkedDecisions: number;
-  /** Earlier answers recorded for this work item, so reopening the panel keeps them. */
-  responses?: Record<string, IssueLink['outcome']>;
+type Outcome = IssueLink['outcome'];
+interface Answer {
+  outcome: Outcome;
+  at: string;
+  note?: string;
 }
 
-type Outcome = IssueLink['outcome'];
+type Panel =
+  | { disabled: true; projectKey: string }
+  | {
+      disabled?: false;
+      report: ConflictReport;
+      threshold: number;
+      checkedDecisions: number;
+      /** Earlier answers recorded for this work item, so reopening the panel keeps them. */
+      responses?: Record<string, Answer>;
+    };
 
+const NOTE_MAX = 500;
 const match = (confidence: number) => `${Math.round(confidence * 100)}% match`;
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
-
-const OUTCOME_TEXT: Record<Outcome, string> = {
-  Acknowledged: 'Acknowledged. The decision now lists this work item.',
-  'Change proposed': 'Change proposed. Trail Guide opened to draft the proposal.',
+const day = (iso: string) => {
+  const t = Date.parse(iso);
+  return Number.isNaN(t) ? '' : new Date(t).toLocaleDateString('en', { dateStyle: 'medium' });
 };
 
-function FindingCard({ finding, issueKey, recorded }: { finding: ConflictFinding; issueKey: string; recorded?: Outcome }) {
-  const [busy, setBusy] = useState<Outcome>();
-  const [outcome, setOutcome] = useState<Outcome | undefined>(recorded);
-  const [error, setError] = useState<string>();
-  const titleId = `ip-${finding.decisionId}`;
+const OUTCOME_TEXT: Record<Outcome, string> = {
+  Acknowledged: 'Acknowledged',
+  'Change proposed': 'Change proposed',
+};
 
-  const respond = async (next: Outcome) => {
+function FindingCard({ finding, issueKey, recorded }: { finding: ConflictFinding; issueKey: string; recorded?: Answer }) {
+  const [busy, setBusy] = useState<Outcome>();
+  const [answer, setAnswer] = useState<Answer | undefined>(recorded);
+  const [changing, setChanging] = useState(false);
+  const [proposing, setProposing] = useState(false);
+  const [note, setNote] = useState('');
+  const [error, setError] = useState<string>();
+  const noteRef = useRef<HTMLTextAreaElement>(null);
+  const proposeRef = useRef<HTMLButtonElement>(null);
+  const titleId = `ip-${finding.decisionId}`;
+  const noteId = `${titleId}-note`;
+
+  useEffect(() => {
+    if (proposing) noteRef.current?.focus();
+  }, [proposing]);
+
+  const respond = async (next: Outcome, text = '') => {
     setBusy(next);
     setError(undefined);
     try {
-      const d = await api.invoke<Decision>('conflict.respond', { decisionId: finding.decisionId, outcome: next });
-      setOutcome(d.links.find((l) => l.issueKey === issueKey)?.outcome ?? next);
-      if (next === 'Change proposed') await api.openTrailGuide(`Draft a proposal to change ${finding.decisionId} for ${issueKey}`);
+      const d = await api.invoke<Decision>('conflict.respond', { decisionId: finding.decisionId, outcome: next, ...(text && { note: text }) });
+      const link = d.links.find((l) => l.issueKey === issueKey);
+      setAnswer({ outcome: link?.outcome ?? next, at: link?.at ?? new Date().toISOString(), note: link?.note ?? (text || undefined) });
+      setChanging(false);
+      setProposing(false);
+      setNote('');
+      if (next === 'Change proposed') {
+        await api.openTrailGuide(`Draft a proposal to change ${finding.decisionId} for ${issueKey}. What should change and why: ${text}`);
+      }
     } catch (e) {
       setError(errorText(e));
     } finally {
       setBusy(undefined);
     }
   };
+
+  const cancel = () => {
+    setProposing(false);
+    setNote('');
+    setError(undefined);
+    // The textarea unmounts, so keyboard focus goes back to the button that opened it.
+    requestAnimationFrame(() => proposeRef.current?.focus());
+  };
+
+  const showAnswer = answer && !changing;
 
   return (
     <article className="dt-card ip-finding" aria-labelledby={titleId}>
@@ -73,21 +112,69 @@ function FindingCard({ finding, issueKey, recorded }: { finding: ConflictFinding
 
       <EvidencePin evidence={finding.evidence} />
 
-      {outcome ? (
-        <p className="ip-outcome" role="status">
-          <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-            <path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          {OUTCOME_TEXT[outcome]}
-        </p>
+      {showAnswer ? (
+        <div className="ip-outcome" role="status">
+          <p className="ip-outcome__line">
+            <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+              <path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <span>
+              {OUTCOME_TEXT[answer.outcome]}
+              {day(answer.at) && ` on ${day(answer.at)}`}
+            </span>
+          </p>
+          {answer.note && <p className="ip-outcome__note">{answer.note}</p>}
+          <button type="button" className="dt-btn dt-btn--ghost ip-change" onClick={() => setChanging(true)}>
+            Change answer
+          </button>
+        </div>
+      ) : proposing ? (
+        <form
+          className="ip-propose"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void respond('Change proposed', note.trim());
+          }}
+        >
+          <label className="dt-label" htmlFor={noteId}>
+            What should change and why?
+          </label>
+          <textarea
+            id={noteId}
+            ref={noteRef}
+            className="dt-textarea"
+            rows={3}
+            maxLength={NOTE_MAX}
+            value={note}
+            disabled={!!busy}
+            onChange={(e) => setNote(e.target.value)}
+            onKeyDown={(e) => e.key === 'Escape' && !busy && cancel()}
+          />
+          <p className="ip-count" aria-hidden="true">
+            {note.length}/{NOTE_MAX}
+          </p>
+          <div className="ip-actions">
+            <button type="submit" className="dt-btn dt-btn--primary" disabled={!!busy || !note.trim()}>
+              {busy ? 'Saving' : 'Send'}
+            </button>
+            <button type="button" className="dt-btn dt-btn--secondary" disabled={!!busy} onClick={cancel}>
+              Cancel
+            </button>
+          </div>
+        </form>
       ) : (
         <div className="ip-actions">
-          <button type="button" className="dt-btn dt-btn--primary" disabled={!!busy} onClick={() => respond('Change proposed')}>
-            {busy === 'Change proposed' ? 'Saving' : 'Propose a change'}
+          <button ref={proposeRef} type="button" className="dt-btn dt-btn--primary" disabled={!!busy} onClick={() => setProposing(true)}>
+            Propose a change
           </button>
           <button type="button" className="dt-btn dt-btn--secondary" disabled={!!busy} onClick={() => respond('Acknowledged')}>
             {busy === 'Acknowledged' ? 'Saving' : 'Acknowledge'}
           </button>
+          {answer && (
+            <button type="button" className="dt-btn dt-btn--ghost" disabled={!!busy} onClick={() => setChanging(false)}>
+              Keep current answer
+            </button>
+          )}
         </div>
       )}
       {error && (
@@ -114,6 +201,14 @@ export default function App({ ctx }: { ctx: UiContext }) {
 
   if (load.state === 'loading') return <Loading label="Checking this work against team decisions" />;
   if (load.state === 'error') return <ErrorState message={load.message} onRetry={() => run('conflict.getReport')} />;
+
+  if (load.data.disabled) {
+    return (
+      <Empty title="Conflict checks are off">
+        <p>Conflict checks are off for {load.data.projectKey}. An admin can turn them on in DecisionTrail settings.</p>
+      </Empty>
+    );
+  }
 
   const { report, threshold, checkedDecisions, responses = {} } = load.data;
   if (!checkedDecisions) {

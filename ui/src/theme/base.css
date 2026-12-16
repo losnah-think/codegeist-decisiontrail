@@ -11,6 +11,20 @@ body {
   color: var(--dt-ink);
   font: 14px/1.5 var(--dt-font);
   -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+
+/* Long unbroken words (ids, URLs, pasted text) wrap instead of widening the layout. */
+li,
+dd,
+p,
+h1,
+h2,
+h3,
+h4,
+blockquote,
+summary {
+  overflow-wrap: anywhere;
 }
 
 h1,
@@ -38,11 +52,16 @@ button,
 summary,
 select,
 label[for],
+label:has(input[type='radio'], input[type='checkbox']),
+input[type='radio'],
+input[type='checkbox'],
 [role='tab'],
 [role='switch'] {
   cursor: pointer;
 }
 button:disabled,
+input:disabled,
+label:has(input:disabled),
 [aria-disabled='true'] {
   cursor: not-allowed;
 }
@@ -50,7 +69,6 @@ button:disabled,
 :focus-visible {
   outline: 2px solid var(--dt-focus);
   outline-offset: 2px;
-  border-radius: 4px;
 }
 
 .dt-visually-hidden {
@@ -215,6 +233,14 @@ button:disabled,
 }
 .dt-state--error h2 {
   color: var(--dt-danger);
+}
+.dt-state__mark {
+  display: inline-flex;
+  color: var(--dt-line-strong);
+}
+.dt-state__mark svg {
+  width: 14px;
+  height: 14px;
 }
 .dt-steps {
   display: inline-flex;

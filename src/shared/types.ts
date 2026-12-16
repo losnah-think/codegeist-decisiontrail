@@ -100,3 +100,27 @@ export interface ConflictReport {
 
 /** Findings at or above this confidence are shown as warnings. */
 export const CONFLICT_THRESHOLD = 0.6;
+
+/** Admin settings (DT-10). Empty lists mean "none" for watched spaces and "all" for Jira projects. */
+export interface Settings {
+  /** Confluence space keys whose new or edited pages are scanned for decisions automatically. */
+  watchedSpaceKeys: string[];
+  /** Jira project keys checked for conflicts. Empty = every project. */
+  jiraProjectKeys: string[];
+  /** Findings at or above this confidence are shown as warnings (0.3 to 0.95). */
+  conflictThreshold: number;
+  autoDetect: boolean;
+}
+
+export const DEFAULT_SETTINGS: Settings = { watchedSpaceKeys: [], jiraProjectKeys: [], conflictThreshold: CONFLICT_THRESHOLD, autoDetect: true };
+
+/** Candidates found automatically on one page, waiting for a person (V1 inbox). One entry per page. */
+export interface InboxEntry {
+  pageId: string;
+  pageTitle: string;
+  spaceKey: string;
+  /** Page version that was scanned; the same version is never scanned twice. */
+  pageVersion: number;
+  detectedAt: string;
+  candidates: Candidate[];
+}

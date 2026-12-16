@@ -1,0 +1,155 @@
+.dt-settings {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--dt-s5);
+  max-width: 720px;
+  padding: var(--dt-s5) var(--dt-s4);
+}
+.dt-settings__section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--dt-s4);
+}
+.dt-settings__field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--dt-s2);
+}
+.dt-settings__label {
+  font-weight: 600;
+}
+.dt-settings__note {
+  color: var(--dt-ink-soft);
+}
+
+/* Switch: native checkbox, so keyboard and screen readers work unchanged */
+.dt-settings__switch-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--dt-s3);
+}
+.dt-switch {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 24px;
+  margin: 0;
+  border: 1px solid var(--dt-line-strong);
+  border-radius: 999px;
+  background: var(--dt-surface);
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+.dt-switch::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--dt-line-strong);
+  transition: transform 120ms ease;
+}
+.dt-switch:checked {
+  background: var(--dt-trail);
+  border-color: var(--dt-trail);
+}
+.dt-switch:checked::before {
+  background: var(--dt-on-trail);
+  transform: translateX(16px);
+}
+.dt-settings__state {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--dt-ink-soft);
+}
+
+/* Key chips */
+.dt-settings__keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dt-s2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dt-settings__key {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dt-s1);
+  padding: 2px 4px 2px 10px;
+  border: 1px solid var(--dt-line-strong);
+  border-radius: 999px;
+  background: var(--dt-paper);
+  font: 600 13px/1.4 var(--dt-mono);
+}
+.dt-settings__key button {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--dt-ink-soft);
+}
+.dt-settings__key button:hover {
+  background: var(--dt-rejected-bg);
+  color: var(--dt-rejected-fg);
+}
+.dt-settings__add {
+  display: flex;
+  gap: var(--dt-s2);
+  max-width: 360px;
+}
+.dt-settings__add .dt-input {
+  text-transform: uppercase;
+  font-family: var(--dt-mono);
+}
+.dt-settings__add .dt-input[aria-invalid='true'] {
+  border-color: var(--dt-danger);
+}
+
+/* Threshold */
+.dt-settings__range-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  max-width: 360px;
+}
+.dt-settings__percent {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.dt-range {
+  width: 100%;
+  max-width: 360px;
+  accent-color: var(--dt-trail);
+  cursor: pointer;
+}
+
+/* Save */
+.dt-settings__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--dt-s3);
+}
+.dt-settings__status {
+  color: var(--dt-ink-soft);
+}
+.dt-settings__error {
+  color: var(--dt-danger);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dt-switch,
+  .dt-switch::before {
+    transition: none;
+  }
+}

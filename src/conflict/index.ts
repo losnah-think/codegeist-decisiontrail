@@ -3,8 +3,8 @@ import api, { route } from '@forge/api';
 import type Resolver from '@forge/resolver';
 import { onlyVisible, visiblePageIds } from '../shared/access';
 import { adfToBlocks } from '../shared/adf';
-import { getConflictReport, getDecision, listDecisions, saveConflictReport, saveDecision } from '../shared/store';
-import { CONFLICT_THRESHOLD, type ConflictReport, type Decision, type IssueLink } from '../shared/types';
+import { getConflictReport, getDecision, getSettings, listDecisions, saveConflictReport, saveDecision, takeBackgroundScan } from '../shared/store';
+import type { ConflictReport, Decision, IssueLink } from '../shared/types';
 import { checkText } from './check';
 
 interface IssueRef {
@@ -21,6 +21,14 @@ export function issueText(fields: { summary?: unknown; description?: unknown }):
   const description = fields.description ? adfToBlocks(fields.description as never).map((b) => b.text).join('\n') : '';
   return [summary, description].filter(Boolean).join('\n');
 }
+
+/** Project key from the event payload, else the prefix of the work item key (ORB-17 -> ORB). */
+const projectKeyOf = (issue: { key?: string; fields?: { project?: { key?: string } } }) =>
+  issue.fields?.project?.key ?? (issue.key ?? '').replace(/-\d+$/, '');
+
+const isListed = (projectKey: string, listed: string[]) => !listed.length || listed.includes(projectKey);
+
+const NOTE_MAX = 500;
 
 const hashOf = (text: string) => createHash('sha256').update(text).digest('hex');
 
@@ -64,6 +72,9 @@ export function proposes(workQuote: string, option: string): boolean {
 
 async function panelReport(context: Req<unknown>['context'], force: boolean) {
   const issue = issueFrom(context);
+  const settings = await getSettings();
+  const projectKey = projectKeyOf(issue);
+  if (!isListed(projectKey, settings.jiraProjectKeys)) return { disabled: true as const, projectKey };
   // Read as the user so someone who cannot see the work item gets nothing back.
   const text = await fetchIssueText(issue.id, 'user');
   const stored = await getConflictReport(issue.id);
@@ -75,7 +86,7 @@ async function panelReport(context: Req<unknown>['context'], force: boolean) {
   const accepted = all.filter((d) => d.status === 'Accepted');
   // One access check covers both lists; counting only visible decisions keeps hidden ones from showing up even as a number.
   const visible = await visiblePageIds([...accepted, ...report.findings].map((x) => x.evidence.pageId));
-  const responses: Record<string, IssueLink['outcome']> = {};
+  const responses: Record<string, Pick<IssueLink, 'outcome' | 'at' | 'note'>> = {};
   // The stored report is shared by every viewer and was built from all decisions, so the model's free-text reason is
   // replaced by stored decision text the viewer is allowed to see.
   const findings = report.findings
@@ -83,13 +94,13 @@ async function panelReport(context: Req<unknown>['context'], force: boolean) {
     .map((f) => {
       const d = all.find((x) => x.id === f.decisionId);
       const link = d?.links.find((l) => l.issueKey === issue.key);
-      if (link) responses[f.decisionId] = link.outcome;
+      if (link) responses[f.decisionId] = { outcome: link.outcome, at: link.at, ...(link.note && { note: link.note }) };
       const setAside = d?.alternatives.find((a) => proposes(f.workQuote, a.option));
       return { ...f, reason: '', statement: d?.statement, ...(setAside && { setAside }) };
     });
   return {
     report: { ...report, findings },
-    threshold: CONFLICT_THRESHOLD,
+    threshold: settings.conflictThreshold,
     checkedDecisions: accepted.filter((d) => visible.has(d.evidence.pageId)).length,
     responses,
   };
@@ -106,30 +117,33 @@ export function defineConflict(resolver: Resolver) {
       const issue = issueFrom(context);
       const outcome = OUTCOMES.find((o) => o === payload?.outcome);
       if (!outcome) throw new Error('Outcome must be Acknowledged or Change proposed');
-      const id = typeof payload.decisionId === 'string' ? payload.decisionId : '';
+      const id = typeof payload.decisionId === 'string' && /^DT-\d{3,}$/.test(payload.decisionId) ? payload.decisionId : '';
       const d = id ? await getDecision(id) : undefined;
       if (!d || !(await onlyVisible([d])).length) throw new Error('Decision not found');
-      const note = typeof payload.note === 'string' ? payload.note.trim().slice(0, 1000) : '';
+      const note = typeof payload.note === 'string' ? payload.note.trim().slice(0, NOTE_MAX) : '';
       const link: IssueLink = { issueKey: issue.key, outcome, by: context.accountId ?? 'unknown', at: new Date().toISOString() };
       if (note) link.note = note;
       d.links = [...d.links.filter((l) => l.issueKey !== issue.key), link];
-      d.updatedAt = link.at;
+      // updatedAt stays: a response does not change what is checked, so stored reports remain valid and cost no model calls.
       await saveDecision(d);
-      return d;
+      // Only this work item's link goes back; the others can name work items the caller cannot see.
+      return { ...d, links: [link] };
     },
   );
 }
 
 /** Jira created/updated trigger: keeps a stored report fresh so the panel opens instantly. */
-export async function onIssueEvent(event: { selfGenerated?: boolean; issue?: Partial<IssueRef> }) {
+export async function onIssueEvent(event: { selfGenerated?: boolean; issue?: Partial<IssueRef> & { fields?: { project?: { key?: string } } } }) {
   if (event?.selfGenerated) return;
   const id = event?.issue?.id;
   const key = event?.issue?.key;
   if (!id || !key) return;
   try {
+    if (!isListed(projectKeyOf(event.issue ?? {}), (await getSettings()).jiraProjectKeys)) return;
     const text = await fetchIssueText(String(id), 'app');
     const [stored, all] = [await getConflictReport(String(id)), await listDecisions()];
     if (isCurrent(stored, text, all)) return;
+    if (!(await takeBackgroundScan())) return console.warn('Conflict check skipped: daily background scan budget used up');
     await buildReport({ id: String(id), key: String(key) }, text, all);
   } catch (e) {
     // Swallow so Forge does not retry a failing model call forever; never log the issue text.

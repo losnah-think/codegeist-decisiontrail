@@ -69,7 +69,7 @@ export function Loading({ label }: { label: string }) {
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="dt-state">
-      <span className="dt-steps" aria-hidden="true" style={{ color: 'var(--dt-line-strong)' }}>
+      <span className="dt-state__mark" aria-hidden="true">
         <Footprint />
       </span>
       <h2>{title}</h2>

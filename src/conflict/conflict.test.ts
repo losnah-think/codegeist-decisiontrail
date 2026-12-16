@@ -102,6 +102,17 @@ describe('onIssueEvent', () => {
     expect(chat).toHaveBeenCalledTimes(1);
   });
 
+  it('skips work items from projects that are not listed, using the payload key or the key prefix', async () => {
+    await store.saveSettings({ ...(await store.getSettings()), jiraProjectKeys: ['ORB'] });
+    await onIssueEvent({ issue: { id: '2', key: 'ZZZ-2' } });
+    await onIssueEvent({ issue: { id: '3', key: 'ORB-3', fields: { project: { key: 'ZZZ' } } } });
+    expect(requestJira).not.toHaveBeenCalled();
+    requestJira.mockResolvedValue(issueRes(WORK));
+    reply([]);
+    await onIssueEvent({ issue: { id: '4', key: 'ORB-4' } });
+    expect(requestJira).toHaveBeenCalledTimes(1);
+  });
+
   it('does not throw when the check fails', async () => {
     requestJira.mockResolvedValue(jsonRes({}, false));
     await expect(onIssueEvent({ issue: { id: '1', key: 'ORB-1' } })).resolves.toBeUndefined();
@@ -130,6 +141,32 @@ describe('resolvers', () => {
     expect((await store.getConflictReport('1'))?.findings).toHaveLength(2);
   });
 
+  it('getReport is disabled without any model call for projects that are not listed', async () => {
+    await store.saveDecision(decision('DT-001', 'Accepted'));
+    await store.saveSettings({ ...(await store.getSettings()), jiraProjectKeys: ['ZZZ'] });
+    for (const name of ['conflict.getReport', 'conflict.recheck']) expect(await defs[name]({ payload: {}, context })).toEqual({ disabled: true, projectKey: 'ORB' });
+    expect(chat).not.toHaveBeenCalled();
+    expect(requestJira).not.toHaveBeenCalled();
+  });
+
+  it('getReport uses the threshold from settings', async () => {
+    await store.saveDecision(decision('DT-001', 'Accepted'));
+    await store.saveSettings({ ...(await store.getSettings()), conflictThreshold: 0.8 });
+    requestJira.mockResolvedValue(issueRes(WORK));
+    requestConfluence.mockResolvedValue(jsonRes({ results: [{ id: '1001' }] }));
+    reply([]);
+    expect((await defs['conflict.getReport']({ payload: {}, context })).threshold).toBe(0.8);
+  });
+
+  it('respond caps the note at 500 characters for both outcomes', async () => {
+    await store.saveDecision(decision('DT-001', 'Accepted'));
+    requestConfluence.mockResolvedValue(jsonRes({ results: [{ id: '1001' }] }));
+    for (const outcome of ['Acknowledged', 'Change proposed']) {
+      const d = await defs['conflict.respond']({ payload: { decisionId: 'DT-001', outcome, note: 'n'.repeat(900) }, context });
+      expect(d.links[0]).toMatchObject({ outcome, note: 'n'.repeat(500) });
+    }
+  });
+
   it('respond keeps one link per work item and rejects unknown outcomes', async () => {
     await store.saveDecision(decision('DT-001', 'Accepted'));
     requestConfluence.mockResolvedValue(jsonRes({ results: [{ id: '1001' }] }));
@@ -145,7 +182,7 @@ describe('resolvers', () => {
     requestConfluence.mockResolvedValue(jsonRes({ results: [{ id: '1001' }] }));
     reply([{ decisionId: 'DT-001', confidence: 0.9, reason: 'r', workQuote: 'move order storage to MongoDB' }]);
     const out = await defs['conflict.getReport']({ payload: {}, context });
-    expect(out.responses).toEqual({ 'DT-001': 'Acknowledged' });
+    expect(out.responses).toEqual({ 'DT-001': { outcome: 'Acknowledged', at: 'x' } });
   });
 
   it('rebuilds a stored report when a decision changed after it was made', async () => {
@@ -165,5 +202,33 @@ describe('resolvers', () => {
     expect(proposes('Retry card charges until they succeed', 'Retry until success')).toBe(true);
     expect(proposes('Add a webhook when an order ships', 'GraphQL subscriptions')).toBe(false);
     expect(proposes('Use a queue', 'API')).toBe(false);
+  });
+
+  it('respond returns only this work item link and leaves updatedAt, so stored reports stay valid (V9)', async () => {
+    const other = { issueKey: 'SEC-9', outcome: 'Change proposed' as const, by: 'u2', at: 'x', note: 'Restricted incident detail' };
+    await store.saveDecision({ ...decision('DT-001', 'Accepted'), links: [other] });
+    requestConfluence.mockResolvedValue(jsonRes({ results: [{ id: '1001' }] }));
+    const d = await defs['conflict.respond']({ payload: { decisionId: 'DT-001', outcome: 'Acknowledged' }, context });
+    expect(d.links).toEqual([expect.objectContaining({ issueKey: 'ORB-1', outcome: 'Acknowledged' })]);
+    expect(JSON.stringify(d)).not.toContain('Restricted incident detail');
+    const stored = (await store.getDecision('DT-001'))!;
+    expect(stored.links.map((l) => l.issueKey)).toEqual(['SEC-9', 'ORB-1']);
+    expect(stored.updatedAt).toBe('2026-01-01T00:00:00.000Z');
+  });
+
+  it('respond rejects ids that are not decision ids (V9)', async () => {
+    requestConfluence.mockResolvedValue(jsonRes({ results: [{ id: '1001' }] }));
+    await expect(defs['conflict.respond']({ payload: { decisionId: 'settings', outcome: 'Acknowledged' }, context })).rejects.toThrow('Decision not found');
+  });
+
+  it('the issue trigger skips the model once the daily background budget is used up (V9)', async () => {
+    await store.saveDecision(decision('DT-001', 'Accepted'));
+    requestJira.mockResolvedValue(issueRes(WORK));
+    kvsData.set('budget:background', { day: new Date().toISOString().slice(0, 10), used: store.DAILY_BACKGROUND_SCANS });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await onIssueEvent({ issue: { id: '1', key: 'ORB-1' } });
+    warn.mockRestore();
+    expect(chat).not.toHaveBeenCalled();
+    expect(await store.getConflictReport('1')).toBeUndefined();
   });
 });

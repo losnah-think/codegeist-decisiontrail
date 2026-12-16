@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "decisiontrail": {
+      "type": "http",
+      "url": "https://mcp.atlassian.com/forge/123c8063-3f87-43e0-8c0c-16e4d9357232"
+    }
+  }
+}

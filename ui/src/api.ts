@@ -14,6 +14,8 @@ export interface Api {
   /** Opens a site-relative or absolute URL in the host page. */
   navigate(url: string): Promise<void>;
   openTrailGuide(prompt: string): Promise<void>;
+  /** Saves macro configuration from the macro's config view and closes it. */
+  submitConfig(config: Record<string, unknown>): Promise<void>;
 }
 
 // @forge/bridge throws as soon as it loads outside an Atlassian iframe, so it is only imported here.
@@ -26,6 +28,7 @@ async function forgeApi(): Promise<Api> {
     close: () => view.close(),
     navigate: (url) => router.navigate(url),
     openTrailGuide: (prompt) => rovo.open({ type: 'forge', agentName: 'Trail Guide', agentKey: 'trail-guide', prompt }),
+    submitConfig: (config) => view.submit({ config }) as Promise<void>,
   };
 }
 

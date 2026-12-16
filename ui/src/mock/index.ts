@@ -1,16 +1,22 @@
 import type { Api, UiContext } from '../api';
 import { extractMocks } from './extract';
+import { inboxMocks } from './inbox';
 import { issuePanelMocks } from './issuePanel';
+import { macroMocks } from './macro';
 import { registerMocks } from './register';
+import { settingsMocks } from './settings';
 
 export type MockHandler = (payload: Record<string, any>) => unknown;
 
-const handlers: Record<string, MockHandler> = { ...registerMocks, ...extractMocks, ...issuePanelMocks };
+const handlers: Record<string, MockHandler> = { ...registerMocks, ...extractMocks, ...issuePanelMocks, ...inboxMocks, ...macroMocks, ...settingsMocks };
 
 const MODULES: Record<string, UiContext> = {
   register: { moduleKey: 'dt-register', extension: {}, accountId: 'demo-user' },
   extract: { moduleKey: 'dt-extract', extension: { content: { id: '1006', type: 'page' } }, accountId: 'demo-user' },
   'issue-panel': { moduleKey: 'dt-issue-panel', extension: { issue: { id: '20017', key: 'ORB-17' } }, accountId: 'demo-user' },
+  macro: { moduleKey: 'dt-decision-card', extension: { macro: { isConfiguring: false }, config: { decisionId: 'DT-002' } }, accountId: 'demo-user' },
+  'macro-config': { moduleKey: 'dt-decision-card', extension: { macro: { isConfiguring: true, isInserting: true } }, accountId: 'demo-user' },
+  settings: { moduleKey: 'dt-settings', extension: {}, accountId: 'demo-user' },
 };
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -36,5 +42,8 @@ export const mockApi: Api = {
   },
   async openTrailGuide(prompt) {
     console.info('[mock] open Trail Guide', prompt);
+  },
+  async submitConfig(config) {
+    console.info('[mock] macro config submitted', config);
   },
 };

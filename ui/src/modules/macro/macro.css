@@ -1,0 +1,124 @@
+.mc {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--dt-s3);
+  padding: var(--dt-s4);
+  min-width: 0;
+}
+
+.mc-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--dt-s1);
+  max-height: 320px;
+  overflow-y: auto;
+  /* Room for the focus ring, which overflow would otherwise clip. */
+  margin: -3px;
+  padding: 3px;
+  list-style: none;
+}
+
+.mc-item {
+  display: grid;
+  grid-template-columns: 16px auto 1fr auto;
+  align-items: center;
+  gap: var(--dt-s2);
+  width: 100%;
+  min-height: 44px;
+  padding: var(--dt-s2) var(--dt-s3);
+  border: 1px solid var(--dt-line);
+  border-radius: var(--dt-r-input);
+  background: var(--dt-surface);
+  color: var(--dt-ink);
+  font: inherit;
+  text-align: left;
+}
+.mc-item:hover {
+  background: var(--dt-paper);
+}
+/* Selected is shown by a heavier border and a tick, not by colour alone. */
+.mc-item[aria-pressed='true'] {
+  border: 2px solid var(--dt-trail-ink);
+  padding: calc(var(--dt-s2) - 1px) calc(var(--dt-s3) - 1px);
+  background: var(--dt-paper);
+  color: var(--dt-ink);
+}
+.mc-item__tick {
+  font-weight: 700;
+}
+.mc-item__id {
+  font-family: var(--dt-mono);
+  font-size: 12px;
+  font-weight: 600;
+}
+.mc-item__title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.mc-selected {
+  margin: 0;
+  font-size: 13px;
+  color: var(--dt-ink-soft);
+}
+.mc-error {
+  margin: 0;
+  color: var(--dt-danger);
+}
+.mc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--dt-s2);
+}
+
+.mc-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--dt-s3);
+  min-width: 0;
+}
+.mc-card h2,
+.mc-card p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.mc-card__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dt-s2);
+}
+.mc-card__id {
+  font-family: var(--dt-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--dt-ink-soft);
+}
+
+.mc-notice {
+  padding: var(--dt-s2) var(--dt-s3);
+  border-radius: var(--dt-r-input);
+  font-size: 13px;
+  font-weight: 600;
+}
+.mc-notice--Superseded {
+  background: var(--dt-superseded-bg);
+  color: var(--dt-superseded-fg);
+}
+.mc-notice--Rejected {
+  background: var(--dt-rejected-bg);
+  color: var(--dt-rejected-fg);
+}
+
+.mc-why summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--dt-trail-ink);
+}
+.mc-why p {
+  margin-top: var(--dt-s2);
+  color: var(--dt-ink-soft);
+}

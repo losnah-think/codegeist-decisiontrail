@@ -1,5 +1,6 @@
 .dt-extract {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--dt-s4);
   max-width: 760px;
   margin: 0 auto;
@@ -7,6 +8,7 @@
 }
 .dt-extract__head {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--dt-s1);
 }
 .dt-extract__head p {
@@ -14,6 +16,7 @@
 }
 .dt-extract__list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--dt-s4);
   margin: 0;
   padding: 0;
@@ -21,6 +24,7 @@
 }
 .dt-extract__card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--dt-s3);
 }
 .dt-extract__n {

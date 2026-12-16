@@ -79,3 +79,27 @@
 | I2 | 참고 | 토큰 저장 스크립트 인자 주입 | 토큰·이메일 형식 검사 |
 
 - 남은 위험: 결정 상태 변경은 페이지를 볼 수 있는 누구나 가능 (MVP 범위, 권한 역할은 후속), 정적 분석 도구(FSRT 등) 미실행
+
+## 06  V9 보안 재검토 (1.0 추가 코드, Opus)
+
+**1.0 추가 코드 재검토 결과 중간 3건 조치, 높음 0건, 시험 155건 통과(기존 143건 + 12건)**
+
+| ID | 등급 | 파일 | 지적 | 조치 | 상태 |
+| --- | --- | --- | --- | --- | --- |
+| V9-M1 | 중간 | `src/register/index.ts`, `src/extract/index.ts`, `src/inbox/index.ts` | 결정 상태 변경·수정·대체, 받은 편지함 확정·무시를 페이지 보기 권한만으로 허용, 공개 페이지 열람자가 Jira 경고·Rovo 답변 기준을 바꾸거나 제안을 영구 삭제 가능 | 원본 페이지 편집 권한 확인 추가(`/wiki/api/v2/pages/{id}/operations`의 `update`, 오류 시 차단), 대체는 양쪽 페이지 모두 확인 | 완료 |
+| V9-M2 | 중간 | `src/register/index.ts`, `src/conflict/index.ts` | 결정 대장 응답과 `conflict.respond` 응답에 다른 Jira 작업의 메모(최대 500자) 포함, 매크로의 제외 처리는 같은 해석기의 `register.get` 호출로 우회 가능 | 결정 대장 응답에서 연결 메모 제외, 응답 기록은 현재 작업 연결만 반환 | 완료 |
+| V9-M3 | 중간 | `src/conflict/index.ts`, `src/inbox/index.ts`, `src/shared/store.ts` | 작업 수정마다 모델 호출(상한 없음), 페이지 대량 생성 시 페이지마다 모델 호출, 응답 기록이 `updatedAt`을 바꿔 저장 보고서 전부 무효화 | 백그라운드 모델 호출 사이트 전체 하루 300건 상한(초과 시 건너뜀, 기존 제안 유지), 응답 기록 시 `updatedAt` 유지 | 완료 |
+| V9-L1 | 낮음 | `src/shared/llm.ts` | 데이터 구분 태그 제거가 `</page >`, `< /page>` 같은 변형 미처리 | 공백·속성 포함 변형까지 제거, 시험 추가 | 완료 |
+| V9-L2 | 낮음 | `src/register/index.ts`, `src/conflict/index.ts`, `src/extract/index.ts` | 결정 ID 형식 검사 없이 저장소 키 조회 | `DT-000` 형식만 조회 | 완료 |
+| V9-L3 | 낮음 | `src/register/index.ts` | 결정 대장 응답의 `supersedes`·`supersededBy`·이력 메모에 볼 수 없는 결정 ID 포함 가능(ID만, 내용 없음) | 미조치, 후속 검토 | 남음 |
+| V9-L4 | 낮음 | `manifest.yml` | `dt-page-trigger`에 `filter.ignoreSelf` 없음(코드에서 `selfGenerated` 확인, 앱 쓰기 권한 없음) | 조치 불필요: `ignoreSelf`는 현재 Jira 이벤트만 지원(Forge 비용 최적화 문서), 코드의 `selfGenerated` 확인 유지 | 종결 |
+| V9-L5 | 낮음 | `src/register/index.ts` | 결정 대장 응답에 볼 수 없는 Jira 작업 키·결과 표시(메모는 V9-M2로 제외) | 미조치, Jira 일괄 조회(`/rest/api/3/issue/bulkfetch`) 필터 후속 검토 | 남음 |
+| V9-I1 | 참고 | `src/settings/index.ts` | 관리자 확인(`moduleKey` + `administer/application`), 입력 검사, 알 수 없는 필드 거부 | 이상 없음 | 확인 |
+| V9-I2 | 참고 | `src/inbox/index.ts`, `src/shared/access.ts` | 앱 권한으로 읽은 제안은 목록·개수·확정·무시 모두 사용자 보기 권한으로 거름, 확인 실패 시 차단 | 이상 없음 | 확인 |
+| V9-I3 | 참고 | 전체 | 저장 값 읽기-쓰기 경합(받은 편지함, 응답 기록, 하루 상한) | 비용 상한은 소폭 초과 허용, 코드 주석 | 확인 |
+
+- 바뀐 동작: 결정 기록·변경·무시는 원본 페이지 편집자만 가능, 열람자는 조회만 가능
+- UI 후속: 편집 권한 없는 사용자에게 변경 버튼 노출 중, 오류 문구 "Only people who can edit the source page can change its decisions" 표시
+- 미확인: 실제 사이트의 `operations` 응답 형식(공식 API 명세 기준 구현), 정적 분석 도구(FSRT·OpenGrep) 미실행(도구 내려받기 승인 필요)
+- 실제 사이트 확인: `/wiki/api/v2/pages/{id}/operations` 응답에 `update:page` 포함, V9-M1 편집 권한 확인 형태 일치
+- 화면 쪽: 변경 실패 시 대장·받은편지함·추출·수정·대체 화면 모두 오류 문구 표시, 버튼 숨김은 페이지별 추가 호출이 필요해 미적용

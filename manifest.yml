@@ -13,6 +13,24 @@ modules:
         function: resolver
       title: Find decisions
       viewportSize: large
+  confluence:globalSettings:
+    - key: dt-settings
+      resource: main
+      resolver:
+        function: resolver
+      title: DecisionTrail settings
+  macro:
+    - key: dt-decision-card
+      resource: main
+      resolver:
+        function: resolver
+      title: Decision card
+      description: Shows a team decision with its status and source quote, and flags it when it is replaced.
+      icon: resource:main;footprints.svg
+      config:
+        resource: main
+        title: Choose a decision
+        viewportSize: medium
   jira:issuePanel:
     - key: dt-issue-panel
       resource: main
@@ -28,6 +46,11 @@ modules:
         - avi:jira:updated:issue
       filter:
         ignoreSelf: true
+    - key: dt-page-trigger
+      function: on-page-event
+      events:
+        - avi:confluence:created:page
+        - avi:confluence:updated:page
   rovo:agent:
     - key: trail-guide
       name: Trail Guide
@@ -105,6 +128,8 @@ modules:
       handler: index.resolverHandler
     - key: on-issue-event
       handler: index.onIssueEvent
+    - key: on-page-event
+      handler: index.onPageEvent
     - key: action-search
       handler: index.searchDecisions
     - key: action-get
@@ -120,6 +145,9 @@ permissions:
   scopes:
     - storage:app
     - read:page:confluence
+    - read:confluence-content.summary
+    - read:confluence-user
+    - read:space:confluence
     - read:jira-work
 app:
   rovo:

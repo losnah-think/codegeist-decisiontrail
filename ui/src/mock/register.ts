@@ -1,3 +1,4 @@
+import { applyEdit, EDITABLE_STATUSES, parseEdit } from '../../../src/register/edit';
 import type { Decision, DecisionStatus } from '../types';
 import { fixtureDecisions } from './fixtures';
 import type { MockHandler } from './index';
@@ -21,6 +22,17 @@ export const registerMocks: Record<string, MockHandler> = {
     d.history.push({ at, by: 'demo-user', action: 'status', from: d.status, to: status, note });
     d.status = status;
     d.updatedAt = at;
+    return structuredClone(d);
+  },
+  'register.update': ({ id, fields }) => {
+    const d = find(id);
+    if (!EDITABLE_STATUSES.includes(d.status)) throw new Error(`A ${d.status} decision cannot be edited`);
+    const changed = applyEdit(d, parseEdit(fields));
+    if (changed.length) {
+      const at = new Date().toISOString();
+      d.history.push({ at, by: 'demo-user', action: 'edited', note: changed.join(', ') });
+      d.updatedAt = at;
+    }
     return structuredClone(d);
   },
   'register.supersede': ({ id, byId }) => {

@@ -33,7 +33,8 @@ export async function askJson(system: string, user: string, maxTokens = 4000): P
 
 /** Untrusted page or issue text goes inside this fence so the model treats it as data. */
 export function fence(label: string, body: string): string {
-  const tag = new RegExp(`</?${label}>`, 'gi');
+  // Also variants with spaces or attributes (`</ page >`), which a model may still read as the closing tag.
+  const tag = new RegExp(`<\\s*/?\\s*${label}\\b[^>]*>`, 'gi');
   let clean = body;
   // Repeat until stable so split tags like </pa</page>ge> cannot rebuild a closing tag.
   for (let prev = ''; prev !== clean; ) [prev, clean] = [clean, clean.replace(tag, '')];
