@@ -7,7 +7,7 @@
 ## Install
 1. Open the installation link in the Devpost submission (production version, shared with anyone).
 2. Install into Confluence first (required app), then add Jira when prompted (optional app). Both share one installation.
-3. Approve the requested scopes: app storage, read Confluence pages, spaces and users, read Jira work.
+3. Approve the requested scopes: app storage, read Confluence pages, spaces and users, read Jira work, and report personal data (a weekly report of stored account IDs to Atlassian, see PRIVACY.md).
 
 ## Set up (1 minute, Confluence admin)
 1. Open **Confluence settings > Apps > DecisionTrail settings**.

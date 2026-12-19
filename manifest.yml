@@ -156,6 +156,7 @@ permissions:
     - read:confluence-user
     - read:space:confluence
     - read:jira-work
+    - report:personal-data
 app:
   rovo:
     tag: dtrail
