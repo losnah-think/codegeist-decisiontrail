@@ -48,6 +48,10 @@ export const saveInbox = (e: InboxEntry) => kvs.set(INBOX + e.pageId, e);
 export const deleteInbox = (pageId: string) => kvs.delete(INBOX + pageId);
 export const listInbox = () => listPrefix<InboxEntry>(INBOX);
 
+/** Time of the last complete personal data report to Atlassian. */
+export const getLastPrivacyReport = () => kvs.get<string>('privacy:lastReportAt');
+export const saveLastPrivacyReport = (at: string) => kvs.set('privacy:lastReportAt', at);
+
 /** Model calls that run with nobody present (page and issue triggers) per UTC day, across the whole site. */
 export const DAILY_BACKGROUND_SCANS = 300;
 

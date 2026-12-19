@@ -51,6 +51,10 @@ modules:
       events:
         - avi:confluence:created:page
         - avi:confluence:updated:page
+  scheduledTrigger:
+    - key: dt-privacy-report
+      function: privacy-report
+      interval: week
   rovo:agent:
     - key: trail-guide
       name: Trail Guide
@@ -130,6 +134,9 @@ modules:
       handler: index.onIssueEvent
     - key: on-page-event
       handler: index.onPageEvent
+    - key: privacy-report
+      handler: index.reportPersonalData
+      timeoutSeconds: 900
     - key: action-search
       handler: index.searchDecisions
     - key: action-get

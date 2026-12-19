@@ -29,6 +29,8 @@ DecisionTrail is a Forge app for Confluence and Jira, built by an independent de
 
 - Confirmed decisions, their history and conflict results stay until the app is uninstalled. A decision can be marked Rejected or Superseded, but it is not deleted, so the trail stays complete.
 - A candidate that a person dismisses in the inbox is deleted right away.
+- Once a week the app reports the Atlassian account IDs it stores to Atlassian's personal data reporting API. When Atlassian reports an account closed, the app replaces that account ID with "unknown" and deletes the notes that person typed.
+- Names copied from a page (who decided) are page content and are not linked to an account. They change when the decision is edited in the app.
 - When the app is uninstalled, Atlassian deletes its stored data according to the [Forge hosted storage data lifecycle](https://developer.atlassian.com/platform/forge/storage-reference/hosted-storage-data-lifecycle/).
 
 ## Contact
