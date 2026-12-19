@@ -1,6 +1,6 @@
 # 12월 19일 제출 준비 현황
 
-**운영 환경 배포와 설치 링크 공유 완료, Devpost 초안은 시연 영상만 남음**
+**12월 19일 Devpost 제출 완료, 마감(12월 23일 05:00) 전까지 수정 가능**
 
 | 항목 | 상태 |
 | --- | --- |
@@ -8,8 +8,9 @@
 | 설치 링크 | 개발자 콘솔 「Sharing with anyone」 켬, Confluence 설치 + Jira 연결 링크를 Devpost 추가 정보에 입력 |
 | 공유 정보 | 소속 Independent developer, 지원 연락처 Devpost 프로필, 처리방침 `PRIVACY.md`, 개인정보 보관 Yes |
 | GitHub 저장소 | 공개 전환, 기존 커밋 2건의 회사명·AI 표기 정리 후 강제 푸시 (원본: 로컬 `refs/backup/pre-public-20261219/*`) |
-| Devpost 초안 | 개요·상세·추가 정보 저장, 카테고리 Apps for Software Teams, 보너스 Best app with Atlassian MCP |
-| 남은 일 | 시연 영상(5분 미만, 공개 YouTube) 주소 입력 후 최종 제출 (마감 12월 23일 05:00) |
+| Devpost 제출 | 제출 완료 https://devpost.com/software/decisiontrail-01qhwa, 카테고리 Apps for Software Teams, 보너스 Best app with Atlassian MCP |
+| 시연 영상 | https://youtu.be/023z-qyELZE (공개, 2분 6초, 채널 choi Thor), 제작 스크립트 `_workspace/video/build.py`(저장소 제외) |
+| 데모 사이트 | 자동 감지 시연용 합성 회의록 「Mobile release review, 18 Dec」 추가, DT-007 수락 |
 
 - 개발 환경 설치(one-atlas-poym)는 그대로 유지, 운영 링크는 심사위원 사이트용
 - 후속: Atlassian 개인정보 보고 API(계정 ID 주기 보고) 미구현, 계정 ID를 저장하므로 공개 배포를 이어가려면 예약 트리거로 구현 필요

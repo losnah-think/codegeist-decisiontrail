@@ -1,6 +1,6 @@
 # Devpost submission draft (English)
 
-Status: entered in the Devpost draft. Only the demo video link is missing.
+Status: submitted on Devpost (https://devpost.com/software/decisiontrail-01qhwa). Editable until the deadline.
 
 ## Project name
 DecisionTrail
@@ -65,7 +65,7 @@ Built on Forge with `confluence:globalPage`, `confluence:contentAction`, `conflu
 forge, rovo, atlassian-mcp, confluence, jira, react, typescript, forge-llm, forge-kvs
 
 ## Links
-- Demo video (YouTube, public, under 5 minutes): [TODO]
+- Demo video (YouTube, public, 2:06): https://youtu.be/023z-qyELZE
 - Installation link: entered in the Devpost form (production, shared with anyone)
 - Repository: https://github.com/losnah-think/codegeist-decisiontrail (public)
 - Privacy policy: https://github.com/losnah-think/codegeist-decisiontrail/blob/main/PRIVACY.md
