@@ -1,6 +1,6 @@
 # Devpost submission draft (English)
 
-Status: draft. Replace every `[TODO]` before submitting.
+Status: entered in the Devpost draft. Only the demo video link is missing.
 
 ## Project name
 DecisionTrail
@@ -11,10 +11,12 @@ Decisions are made in meetings and forgotten in code. DecisionTrail pins every t
 ## Category
 Apps for Software Teams
 
-## Bonus prizes (pick one to emphasise; a submission can win one bonus)
+## Bonus prize (one per submission)
+Submitted to: **Best app with Atlassian MCP**
+
+What else the app qualifies for:
 - Best Agents (Rovo/Assignable agents): `rovo:agent` Trail Guide with three `action` modules
 - Best app with Atlassian MCP: the same three actions exposed through `rovo:mcp`, plus an open-source `SKILL.md` for coding agents
-- Best Marketplace published app: [TODO: listing link or Marketplace review ticket]
 
 ## Inspiration
 Every team we have worked with has the same moment: someone opens a ticket to do the exact thing the team rejected three months ago, and nobody remembers why it was rejected. The reasoning is somewhere in a Confluence meeting note, a Jira comment or a chat thread. Now AI coding agents write a growing share of the code, and they have never read those notes at all.
@@ -64,6 +66,7 @@ forge, rovo, atlassian-mcp, confluence, jira, react, typescript, forge-llm, forg
 
 ## Links
 - Demo video (YouTube, public, under 5 minutes): [TODO]
-- Installation link: [TODO]
-- Repository: [TODO: decide public or private]
+- Installation link: entered in the Devpost form (production, shared with anyone)
+- Repository: https://github.com/losnah-think/codegeist-decisiontrail (public)
+- Privacy policy: https://github.com/losnah-think/codegeist-decisiontrail/blob/main/PRIVACY.md
 - Testing instructions: see testing-instructions.md

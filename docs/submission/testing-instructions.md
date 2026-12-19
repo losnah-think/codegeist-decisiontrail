@@ -1,13 +1,11 @@
-# Testing instructions for judges (draft)
-
-Status: draft. Fill `[TODO]` after the production installation link exists.
+# Testing instructions for judges
 
 ## Requirements
 - A Confluence and Jira Cloud site where you are an admin
 - Rovo enabled on the site for the Trail Guide agent and MCP tools (Forge demo sites include Rovo)
 
 ## Install
-1. Open the installation link: [TODO]
+1. Open the installation link in the Devpost submission (production version, shared with anyone).
 2. Install into Confluence first (required app), then add Jira when prompted (optional app). Both share one installation.
 3. Approve the requested scopes: app storage, read Confluence pages, spaces and users, read Jira work.
 
